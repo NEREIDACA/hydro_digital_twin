@@ -166,6 +166,26 @@ details.howto{margin:0 0 18px}
 .qm-help{flex-basis:100%;margin:6px 0 0;font-size:13px;color:var(--muted);max-width:110ch}
 .save-row{display:flex;gap:8px;margin-bottom:8px}.save-row input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line, #c9d3d6);border-radius:6px;background:transparent;color:inherit}
 .scen-list{list-style:none;margin:0 0 8px;padding:0;font-size:14px}.scen-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line, #e3e9ea)}.scen-list li span{color:var(--muted);font-size:12px}
+.print-only{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff!important;color:#000}
+  .wrap{padding:0!important;max-width:none}
+  header.site .lede,header.site .meta,#qm-toggle,details.howto,aside.controls,.tip,details.example,.chart-card>p.hint{display:none!important}
+  header.site h1{font-size:20px;margin:0 0 6px}
+  .layout{display:block!important}
+  .print-only{display:block!important;margin:0 0 12px;font-size:12px}
+  .print-only table{border-collapse:collapse;width:100%;margin-top:6px}.print-only td{border-bottom:1px solid #ccc;padding:3px 6px}
+  .card{box-shadow:none!important;border:1px solid #ccc!important;break-inside:avoid}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .kpi .value{font-size:22px!important}
+  .table-wrap{overflow:visible!important}
+  #table{font-size:10px;width:100%}#table th,#table td{padding:3px 4px!important}
+  .print-only td:last-child{text-align:left}
+  .results>*{margin-bottom:10px}
+  .chart svg{width:100%;height:auto}
+  .notes{color:#333}
+}
 .notes{font-size:13px;color:var(--muted);max-width:110ch;margin:4px 0 0}
 .notes p{margin:4px 0}
 </style>
@@ -273,12 +293,13 @@ details.howto{margin:0 0 18px}
         <h3>Escenaris desats</h3>
         <div class="save-row"><input type="text" id="scen-name" placeholder="Nom de l’escenari" maxlength="60" aria-label="Nom de l’escenari"><button type="button" class="chip-btn" id="scen-save">Desa</button></div>
         <ul class="scen-list" id="scen-list"></ul>
-        <div class="chips"><button type="button" class="chip-btn" id="export-csv">Exporta els resultats (CSV)</button><button type="button" class="chip-btn" id="export-all" hidden>Exporta els escenaris desats (CSV)</button></div>
-        <p class="hint">Els escenaris es desen en aquest navegador i en aquest ordinador. L’exportació inclou el pla, les reserves previstes mes a mes i el risc de cada llindar.</p>
+        <div class="chips"><button type="button" class="chip-btn" id="export-pdf">Descarrega l’informe (PDF)</button><button type="button" class="chip-btn" id="export-csv">Exporta els resultats (CSV)</button><button type="button" class="chip-btn" id="export-all" hidden>Exporta els escenaris desats (CSV)</button></div>
+        <p class="hint">Els escenaris es desen en aquest navegador i en aquest ordinador. L’informe PDF s’obre amb el diàleg d’impressió: tria «Desa com a PDF». L’exportació CSV inclou el pla, les reserves previstes mes a mes i el risc de cada llindar.</p>
       </div>
     </aside>
 
     <section class="results" aria-live="polite">
+      <div id="print-head" class="print-only"></div>
       <div class="kpis" id="kpis"></div>
 
       <div class="card chart-card">
@@ -852,6 +873,24 @@ details.howto{margin:0 0 18px}
     });
     $('export-csv').addEventListener('click', () => { if (current) download(resultRows(current, 'escenari actual'), `nereida_escenari_${D.init}.csv`); });
     $('export-all').addEventListener('click', exportAll);
+    $('export-pdf').addEventListener('click', () => {
+      if (!D || !current) return;
+      if ($('run').dataset.dirty === 'true') execute();
+      const s = readState(), ed = edited();
+      const rows = [
+        ['Predicció', `inicialitzada l’1 ${deMes(+D.init.slice(5) - 1)} de ${D.init.slice(0, 4)}, ${D.members} membres SEAS5, model GR4J`],
+        ['Entrades a Sau', qmActive ? 'corregides (QM)' : 'sense corregir'],
+        ['Reserves inicials', `${f0.format(s.v0)} hm³ (${f0.format(100 * s.v0 / D.vmax)}%)`],
+        ['Transvasament a l’ATL', `${s.atl}% del pla`], ['Abastament de Girona', `${s.gir}% del pla`], ['Reg del Baix Ter', `${s.reg}% del pla`],
+        ['Cabal de manteniment', `${f1.format(s.eco)} m³/s`],
+        ['Pla mes a mes', ed ? 'modificat per l’usuari' : 'original'],
+        ['Desembassament total', `${$('tot-scen').textContent} ${$('tot-plan').textContent}`],
+      ];
+      $('print-head').innerHTML = `<div><b>Informe d’escenari</b> · generat el ${new Date().toLocaleString('ca-ES')} · ${esc(location.href)}</div>
+        <table>${rows.map(r => `<tr><td>${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`).join('')}</table>`;
+      const old = document.title; document.title = `NEREIDA_escenari_${D.init}`;
+      setTimeout(() => { window.print(); document.title = old; }, 50);
+    });
     renderSaved();
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current && renderChart(current), 120); });
   }
