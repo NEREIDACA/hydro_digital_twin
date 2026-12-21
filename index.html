@@ -161,6 +161,11 @@ details.editor summary{cursor:pointer;font-weight:700;font-size:14px}
 .edit-table input{width:100%;min-width:0;font:inherit;font-size:13px;text-align:right;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:5px;padding:3px 5px}
 .edit-table input.changed{border-color:var(--accent);background:var(--accent-soft)}
 details.example summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+details.howto>summary{cursor:pointer;list-style:none}details.howto>summary::-webkit-details-marker{display:none}details.howto>summary h2{display:inline}details.howto>summary::after{content:" ▾";color:var(--muted)}details.howto:not([open])>summary::after{content:" ▸"}
+details.howto{margin:0 0 18px}
+.qm-help{flex-basis:100%;margin:6px 0 0;font-size:13px;color:var(--muted);max-width:110ch}
+.save-row{display:flex;gap:8px;margin-bottom:8px}.save-row input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line, #c9d3d6);border-radius:6px;background:transparent;color:inherit}
+.scen-list{list-style:none;margin:0 0 8px;padding:0;font-size:14px}.scen-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line, #e3e9ea)}.scen-list li span{color:var(--muted);font-size:12px}
 .notes{font-size:13px;color:var(--muted);max-width:110ch;margin:4px 0 0}
 .notes p{margin:4px 0}
 </style>
@@ -175,12 +180,28 @@ details.example summary{cursor:pointer;font-weight:700;font-size:14px;color:var(
     <p class="lede" style="font-size:14px;color:var(--muted)">Tria l’any i el mes de la predicció. En mesos passats també veuràs el volum que es va observar realment.</p>
     <div class="meta"><span id="meta-init"></span><span id="meta-members"></span><span id="meta-horizon"></span></div>
     <div id="qm-toggle" hidden>
-      <span class="qm-label">Predicció d’entrada del Sau:</span>
+      <span class="qm-label">Predicció de les entrades a Sau:</span>
       <button type="button" class="chip-btn" id="qm-off">Sense corregir</button>
       <button type="button" class="chip-btn" id="qm-on">Corregida (QM)</button>
-      <span class="qm-label">Sense corregir = millor per al volum de l’embassament de moment, tot i que la predicció de cabal corregida és més fiable per separat — <a href="https://nereidaca.github.io/hydro_tool/" target="_blank" rel="noopener">detalls i validació</a>.</span>
+      <p class="qm-help"><b>Sense corregir</b>: el cabal que dona directament el model de conca. <b>Corregida (QM)</b>: el mateix cabal ajustat perquè els seus valors s’assemblin als observats en el passat (correcció per quantils). La corregida encerta més el cabal que entra a Sau, però, combinada amb el pla de desembassaments, ara mateix dona pitjors prediccions de les reserves. Per això es mostra per defecte la sense corregir. <a href="https://nereidaca.github.io/hydro_tool/" target="_blank" rel="noopener">Detalls i validació</a>.</p>
     </div>
   </header>
+
+      <details class="card pad howto" open>
+        <summary><h2>Com funciona</h2></summary>
+        <div class="how">
+          <div class="step"><div class="n">1 · Cada mes, al clúster</div><p>SEAS5 + GR4J generen <b>51 sèries d’entrades diàries a Sau</b>. No depenen dels desembassaments, per això es calculen abans.</p></div>
+          <div class="step"><div class="n">2 · En obrir la pàgina</div><p>El navegador descarrega les entrades del mes triat: <b id="data-size"></b>. No hi ha cap servidor de càlcul.</p></div>
+          <div class="step"><div class="n">3 · En prémer Executa</div><p>El navegador fa el <b>balanç dia a dia</b> per a cada membre amb els desembassaments que has triat.</p></div>
+          <div class="step"><div class="n">4 · Resultat</div><p>Compta quants membres baixen de cada <b>llindar del PES</b> i dibuixa el rang de reserves.</p></div>
+        </div>
+        <div class="formula"><code>reserves(dia+1) = reserves(dia) + entrada − desembassament</code><span class="timing num" id="timing"></span></div>
+        <details class="example"><summary>Exemple amb el membre 1, mes a mes</summary>
+          <div class="table-wrap"><table class="num" id="example"></table></div>
+        </details>
+        <p class="hint" style="margin-top:12px"><b>Pla de desembassaments</b>: el volum d’aigua previst per a cada ús (transvasament a l’ATL, abastament de Girona, reg del Baix Ter i cabal de manteniment) cada mes de la predicció. El pla original és el que es va fer servir en la predicció d’aquell mes. Pots canviar-lo amb els controls, amb els escenaris ràpids o mes a mes.</p>
+        <p class="hint"><b>Relació amb l’eina de qualitat de l’aigua</b>: aquesta eina calcula la quantitat d’aigua (les reserves). La temperatura de l’aigua a Sau i Susqueda i als rius, i la intrusió salina, es consulten al <a href="https://nereidaca.github.io/hydro_tool/" target="_blank" rel="noopener">visor de prediccions</a>. Totes dues parteixen de les mateixes prediccions climàtiques i del mateix model de conca. El pas següent és que la qualitat també respongui als escenaris que defineixis aquí, a partir de simulacions del model d’embassament per a diferents desembassaments.</p>
+      </details>
 
   <div class="layout">
     <aside class="card controls" aria-label="Escenari de desembassament">
@@ -223,14 +244,14 @@ details.example summary{cursor:pointer;font-weight:700;font-size:14px;color:var(
           <input type="range" id="eco" min="0.5" max="5" step="0.1">
           <p class="hint">Referències: 2,0 m³/s excepcionalitat · 0,6 emergència</p>
         </div>
-        <details class="editor"><summary>Edita el pla mes a mes (hm³)</summary>
+        <details class="editor"><summary>Edita el pla de desembassaments mes a mes (hm³)</summary>
           <p class="hint" style="margin-top:6px" id="plan-source"></p>
           <table class="edit-table num" id="editor"></table>
         </details>
         <div>
           <h3 style="margin-bottom:8px">Escenaris ràpids</h3>
           <div class="chips" role="group" aria-label="Escenaris predefinits">
-            <button class="chip-btn" data-preset="pla">Pla de la predicció</button>
+            <button class="chip-btn" data-preset="pla">Pla original</button>
             <button class="chip-btn" data-preset="alerta">Alerta · reg −25%</button>
             <button class="chip-btn" data-preset="excep">Excepcionalitat</button>
             <button class="chip-btn" data-preset="emerg">Emergència I</button>
@@ -243,8 +264,17 @@ details.example summary{cursor:pointer;font-weight:700;font-size:14px;color:var(
       <div class="run-row">
         <button class="run" id="run" data-dirty="false">Executa</button>
         <div class="status" id="status" data-dirty="false"><span><span class="dot"></span><span id="status-text">Resultats actualitzats</span></span>
-          <label class="auto"><input type="checkbox" id="auto"> automàtic</label></div>
+          <label class="auto" title="Si està marcada, els resultats es tornen a calcular sols cada vegada que canvies un control, sense haver de prémer Executa."><input type="checkbox" id="auto"> Executa automàticament</label></div>
+        <p class="hint" style="margin:0">Amb <b>Executa automàticament</b> marcat, els resultats s’actualitzen a cada canvi, sense prémer Executa.</p>
         <div style="display:flex;justify-content:space-between;gap:8px"><button class="ghost" id="reset">Restableix el pla</button><button class="ghost" id="share">Copia l’enllaç de l’escenari</button></div>
+      </div>
+
+      <div class="group saved">
+        <h3>Escenaris desats</h3>
+        <div class="save-row"><input type="text" id="scen-name" placeholder="Nom de l’escenari" maxlength="60" aria-label="Nom de l’escenari"><button type="button" class="chip-btn" id="scen-save">Desa</button></div>
+        <ul class="scen-list" id="scen-list"></ul>
+        <div class="chips"><button type="button" class="chip-btn" id="export-csv">Exporta els resultats (CSV)</button><button type="button" class="chip-btn" id="export-all" hidden>Exporta els escenaris desats (CSV)</button></div>
+        <p class="hint">Els escenaris es desen en aquest navegador i en aquest ordinador. L’exportació inclou el pla, les reserves previstes mes a mes i el risc de cada llindar.</p>
       </div>
     </aside>
 
@@ -269,20 +299,6 @@ details.example summary{cursor:pointer;font-weight:700;font-size:14px;color:var(
         <h2 style="margin-bottom:8px">Mes a mes</h2>
         <div class="table-wrap"><table class="num" id="table"></table></div>
         <p class="hint" style="margin-top:8px"><b>Habilitat</b>: com d’encertada ha estat la predicció de reserves en el passat, per a prediccions iniciades el mateix mes de l’any (prediccions retrospectives 1995–2025, unes 30 per mes). CRPSS &gt; 0 vol dir millor que la climatologia; 1 seria perfecta. <span class="pill ok">fiable</span> CRPSS ≥ 0,1 i NSE &gt; 0 · <span class="pill warn">parcial</span> només una de les dues · <span class="pill crit">sense habilitat</span> cap. Correspon a la predicció sense corregir.</p>
-      </div>
-
-      <div class="card pad">
-        <h2>Com funciona</h2>
-        <div class="how">
-          <div class="step"><div class="n">1 · Cada mes, al clúster</div><p>SEAS5 + GR4J generen <b>51 sèries d’entrades diàries a Sau</b>. No depenen dels desembassaments, per això es calculen abans.</p></div>
-          <div class="step"><div class="n">2 · En obrir la pàgina</div><p>El navegador descarrega les entrades del mes triat: <b id="data-size"></b>. No hi ha cap servidor de càlcul.</p></div>
-          <div class="step"><div class="n">3 · En prémer Executa</div><p>El navegador fa el <b>balanç dia a dia</b> per a cada membre amb els desembassaments que has triat.</p></div>
-          <div class="step"><div class="n">4 · Resultat</div><p>Compta quants membres baixen de cada <b>llindar del PES</b> i dibuixa el rang de reserves.</p></div>
-        </div>
-        <div class="formula"><code>reserves(dia+1) = reserves(dia) + entrada − desembassament</code><span class="timing num" id="timing"></span></div>
-        <details class="example"><summary>Exemple amb el membre 1, mes a mes</summary>
-          <div class="table-wrap"><table class="num" id="example"></table></div>
-        </details>
       </div>
 
       <div class="notes">
@@ -522,10 +538,68 @@ details.example summary{cursor:pointer;font-weight:700;font-size:14px;color:var(
     $('meta-horizon').textContent = `Horitzó: fins ${ld_ === 1 || ld_ === 11 ? 'a l’' + ld_ : 'al ' + ld_} ${deMes(lm - 1)} de ${last.slice(0, 4)}`;
     $('data-size').textContent = `${D.members} × ${D.n} valors`;
     $('max-err').textContent = f2.format(D.maxErr);
-    $('plan-source').textContent = `Valors abans d’aplicar els percentatges. Pla de la predicció: ${D.plan.source}.`;
+    $('plan-source').textContent = `Volum previst per a cada ús, mes a mes, abans d’aplicar els percentatges dels controls. Origen del pla original: ${planSourceText(D.plan.source)}.`;
     $('lg-obs').hidden = !D.obsV;
   }
 
+  function planSourceText(src) {
+    if (/main_allyears/.test(src)) return 'el pla estàndard que es fa servir per a totes les prediccions retrospectives';
+    if (/reconstru/.test(src)) return 'reconstruït a partir de la predicció publicada';
+    const m = src.match(/\((\d{4})-(\d{2})-(\d{2})\)/);
+    return m ? `el pla de la predicció operativa (versió del ${+m[3]}/${+m[2]}/${m[1]})` : 'el pla vigent de la predicció operativa';
+  }
+  // ---------- saved scenarios & export ----------
+  const SKEY = 'nereida_twin_scenarios_v1';
+  const loadSaved = () => { try { return JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch (e) { return []; } };
+  const storeSaved = l => { try { localStorage.setItem(SKEY, JSON.stringify(l)); return true; } catch (e) { return false; } };
+  function snapshot(name) {
+    const s = readState(), o = { name, saved: new Date().toISOString(), init: D.init, qm: qmActive, ...s };
+    KEYS.forEach(k => { if (monthly[k].some((v, i) => Math.abs(v - D.plan[k][i]) > 1e-9)) o['m_' + k] = monthly[k].slice(); });
+    return o;
+  }
+  const initLabel = init => `${MES[+init.slice(5) - 1]} ${init.slice(0, 4)}`;
+  function renderSaved() {
+    const l = loadSaved();
+    $('scen-list').innerHTML = l.length ? l.map((o, i) => `<li><div><b>${esc(o.name)}</b><br><span>Predicció de ${initLabel(o.init)} · ${new Date(o.saved).toLocaleDateString('ca-ES')}</span></div>
+      <div><button type="button" class="ghost" data-load="${i}">Obre</button> · <button type="button" class="ghost" data-del="${i}">Esborra</button></div></li>`).join('')
+      : '<li><span>Encara no has desat cap escenari.</span></li>';
+    $('export-all').hidden = !l.length;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const csvCell = v => /[",;\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  function resultRows(R, label) {
+    const thr = ['alerta', 'excepcionalitat', 'emergencia1'];
+    return D.months.map((m, i) => {
+      const e = D.monthEndIdx[i];
+      const below = thr.map(k => (R.traj.filter(tr => tr.slice(0, e + 1).some((v, t) => v < D.thresholds[k][t])).length / R.traj.length).toFixed(3));
+      return [label, D.init, m, (+R.s.v0).toFixed(1), R.s.atl, R.s.gir, R.s.reg, R.s.eco, qmActive ? 'corregida' : 'sense corregir',
+        D.inflowMedian[i].toFixed(2), R.totals[i].toFixed(2), BASE.totals[i].toFixed(2),
+        R.sum.p10[e].toFixed(1), R.sum.p50[e].toFixed(1), R.sum.p90[e].toFixed(1), BASE.sum.p50[e].toFixed(1),
+        D.obsV && D.obsV[e] !== null ? D.obsV[e].toFixed(1) : '', ...below];
+    });
+  }
+  const HEAD = ['escenari', 'predicció', 'mes', 'reserves_inicials_hm3', 'atl_pct', 'girona_pct', 'reg_pct', 'cabal_manteniment_m3s', 'entrades_sau',
+    'entrades_sau_mediana_hm3', 'desembassament_escenari_hm3', 'desembassament_pla_original_hm3', 'reserves_p10_hm3', 'reserves_mediana_hm3', 'reserves_p90_hm3',
+    'reserves_pla_original_mediana_hm3', 'reserves_observades_hm3', 'prob_alerta', 'prob_excepcionalitat', 'prob_emergencia1'];
+  function download(rows, fname) {
+    const txt = '\ufeff' + [HEAD, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+    const el = document.createElement('a'); el.href = url; el.download = fname; document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function exportAll() {
+    const keep = { init: D.init, st: { ...readState() }, m: { atl: monthly.atl.slice(), gir: monthly.gir.slice(), reg: monthly.reg.slice() }, qm: qmActive };
+    let rows = [];
+    for (const o of loadSaved()) { await openSaved(o, true); rows = rows.concat(resultRows(current, o.name)); }
+    await openSaved({ ...keep.st, init: keep.init, qm: keep.qm, m_atl: keep.m.atl, m_gir: keep.m.gir, m_reg: keep.m.reg }, false);
+    download(rows, 'nereida_escenaris_desats.csv');
+  }
+  async function openSaved(o) {
+    if (!!o.qm !== qmActive) { qmActive = !!o.qm; }
+    const st = { v0: o.v0, atl: o.atl, gir: o.gir, reg: o.reg, eco: o.eco };
+    KEYS.forEach(k => { if (o['m_' + k]) st['m_' + k] = o['m_' + k]; });
+    await selectInit(o.init, st);
+  }
   // ---------- QM bias-correction toggle ----------
   function renderQmToggle() {
     const wrap = $('qm-toggle'); if (!wrap) return;
@@ -762,6 +836,23 @@ details.example summary{cursor:pointer;font-weight:700;font-size:14px;color:var(
       setTimeout(() => { $('share').textContent = 'Copia l’enllaç de l’escenari'; }, 2200);
     });
     try { if (window.self !== window.top) $('share').hidden = true; } catch (e) { $('share').hidden = true; }
+    $('scen-save').addEventListener('click', () => {
+      if (!D) return;
+      const name = $('scen-name').value.trim() || `Escenari ${loadSaved().length + 1}`;
+      const l = loadSaved(); l.push(snapshot(name));
+      $('scen-save').textContent = storeSaved(l) ? 'Desat' : 'No s’ha pogut desar';
+      setTimeout(() => { $('scen-save').textContent = 'Desa'; }, 1800);
+      $('scen-name').value = ''; renderSaved();
+    });
+    $('scen-list').addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const l = loadSaved();
+      if (b.dataset.load !== undefined) openSaved(l[+b.dataset.load]);
+      if (b.dataset.del !== undefined) { l.splice(+b.dataset.del, 1); storeSaved(l); renderSaved(); }
+    });
+    $('export-csv').addEventListener('click', () => { if (current) download(resultRows(current, 'escenari actual'), `nereida_escenari_${D.init}.csv`); });
+    $('export-all').addEventListener('click', exportAll);
+    renderSaved();
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => current && renderChart(current), 120); });
   }
 
