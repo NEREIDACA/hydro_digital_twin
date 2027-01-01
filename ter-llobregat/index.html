@@ -203,8 +203,9 @@ details.howto{margin:0 0 18px}
 .edit-wrap{overflow-x:auto}.edit-wrap .edit-table input{min-width:46px}
 .testbar a{color:inherit;font-weight:700}
 #table{font-size:13px}#table th,#table td{padding-left:6px;padding-right:6px}#table th{letter-spacing:.02em;font-size:11px}#table .range{font-size:11px}
+#st-rel{font-size:13px}#st-rel th,#st-rel td{padding-left:6px;padding-right:6px}#st-rel th{letter-spacing:.02em;font-size:11px}#st-rel .range{font-size:11px}
 .warnline{font-size:13px;color:var(--warn);margin:0}
-@media print{.testbar,.tabs,.seg{display:none!important}.st-table td.c{-webkit-print-color-adjust:exact;print-color-adjust:exact}#table,#table td,#table th,#table .range{font-size:8.5px!important}}
+@media print{.card:has(#st-skill){break-inside:auto!important;page-break-inside:auto!important}#st-skill{break-inside:avoid}.testbar,.tabs,.seg{display:none!important}.st-table td.c{-webkit-print-color-adjust:exact;print-color-adjust:exact}#table,#table td,#table th,#table .range,#st-rel,#st-rel td,#st-rel th,#st-rel .range{font-size:8.5px!important}}
 </style>
 
 </head>
@@ -282,9 +283,10 @@ details.howto{margin:0 0 18px}
         <p class="hint" style="margin-top:8px">Només es miren els llindars d’entrada. El PES exigeix reserves més altes per sortir d’un estat i la declaració és una decisió de l’ACA.</p></div>
       <div class="card pad"><h2 style="margin-bottom:8px">Mes a mes</h2><div class="table-wrap"><table class="num" id="table"></table></div></div>
       <div class="card pad"><h2 style="margin-bottom:4px">Fins a quin punt és fiable?</h2>
-        <p class="hint" id="skill-text" style="margin-bottom:8px;max-width:100ch"></p><div class="table-wrap"><table class="num" id="skill"></table></div></div>
+        <p class="hint" id="skill-text" style="margin-bottom:8px;max-width:100ch"></p><div class="table-wrap"><table class="num" id="skill"></table></div>
+        <div id="st-skill" hidden><h3 style="margin:18px 0 4px;font-size:15px">Encerta els estats de sequera?</h3><div id="st-text" class="hint" style="margin-bottom:8px;max-width:100ch"></div><div class="table-wrap"><table class="num" id="st-rel"></table></div></div></div>
       <div class="notes"><p><b>Prototip de recerca.</b> No substitueix les decisions de l’ACA ni les declaracions del PES.</p>
-        <p><b>Simplificacions</b>: cada sistema és un sol volum; no hi ha evaporació ni aportació local a Susqueda; els embassaments desguassen quan arriben al resguard per avingudes del PES (període de retorn de 25 anys); els desembassaments segueixen el pla encara que la situació canviï, de manera que en sequera el pla habitual, sense restriccions, exagera el risc (prova els escenaris d’alerta, excepcionalitat o emergència); el cabal no regulat aigües avall dels embassaments no es calcula. Un m³/s més de dessalinització es resta del desembassament del Llobregat.</p>
+        <p><b>Simplificacions</b>: cada sistema és un sol volum; no hi ha evaporació ni aportació local a Susqueda; els embassaments desguassen quan arriben al resguard per avingudes del PES (període de retorn de 25 anys); els desembassaments segueixen el pla encara que la situació canviï, de manera que en sequera el pla habitual, sense restriccions, exagera el risc d’excepcionalitat i d’emergència (els escenaris ràpids de restriccions només ho corregeixen en part); el cabal no regulat aigües avall dels embassaments no es calcula. Un m³/s més de dessalinització es resta del desembassament del Llobregat.</p>
         <p><b>Fonts</b>: volums i entrades, ACA; llindars i consignes de dessalinització, PES (text consolidat d’abril de 2024, taules 3-4 i 4-1); desembassaments, Comissió de Desembassament Ter-Llobregat (2024); SEAS5, ECMWF/Copernicus; ERA5, Open-Meteo.</p></div>
     </section>
   </div>
@@ -445,7 +447,7 @@ details.howto{margin:0 0 18px}
     const t = D.n - 1, d = D.dates[t], b = R.band[view], ov = D.obs && D.obs[view][t], ow = obsWorst();
     let h = `<div class="card kpi"><div class="label">${view === 'joint' ? 'Reserves conjuntes' : 'Reserves del ' + SN[view]} ${elDia(+d.slice(8))} ${deMes(+d.slice(5, 7) - 1)} de ${d.slice(0, 4)}</div><div class="value num">${f0.format(b.p50[t])}<small>hm³</small></div><div class="sub num">80% dels casos: entre ${f0.format(b.p10[t])} i ${f0.format(b.p90[t])} hm³</div>${ov != null ? `<div class="sub num"><b>Observat: ${f0.format(ov)} hm³</b></div>` : ''}<div class="cmp num">Pla habitual: ${f0.format(BASE.band[view].p50[t])} hm³</div></div>`;
     ['Risc d’alerta', 'Risc d’excepcionalitat', 'Risc d’emergència'].forEach((n, j) => {
-      h += `<div class="card kpi"><div class="label">${n} ${pill(R.p.unit[j])}</div><div class="value num">${pct(R.p.unit[j])}</div><div class="by num">${SYS.map(g => `<div><span>Indicador ${g === 'joint' ? 'conjunt' : g === 'ter' ? 'Ter' : 'Llobregat'}</span><b>${pct(R.p[g][j])}</b></div>`).join('')}</div>${ow == null ? '' : `<div class="sub"><b>Observat: ${ow >= j + 2 ? 'sí' : 'no'}</b></div>`}<div class="cmp num">Pla habitual: ${pct(BASE.p.unit[j])}</div></div>`;
+      h += `<div class="card kpi"><div class="label">${n} ${pill(R.p.unit[j])}</div><div class="value num">${pct(R.p.unit[j])}</div><div class="by num">${SYS.map(g => `<div><span>Indicador ${g === 'joint' ? 'conjunt' : g === 'ter' ? 'Ter' : 'Llobregat'}</span><b>${pct(R.p[g][j])}</b></div>`).join('')}</div>${ow == null ? '' : `<div class="sub"><b>Observat: ${ow >= j + 2 ? 'sí' : 'no'}</b></div>`}${j && R.p.unit[j] >= .05 ? '<div class="sub">Sol ser massa alt si el pla no inclou restriccions.</div>' : ''}<div class="cmp num">Pla habitual: ${pct(BASE.p.unit[j])}</div></div>`;
     });
     $('kpis').innerHTML = h;
   }
@@ -468,6 +470,14 @@ details.howto{margin:0 0 18px}
     const s = I.skill, sg = x => `${x > 0 ? '+' : x < 0 ? '−' : ''}${f0.format(Math.abs(100 * x))}%`;
     $('skill-text').innerHTML = `Comprovat amb les ${f0.format(s.joint[0].n)} prediccions mensuals des de 2000, amb el pla habitual. <b>Millora</b>: reducció de l’error de la previsió combinada respecte a fer servir només anys històrics. En gris, la millora no és estadísticament clara (interval del 95%). <b>Error típic</b>: diferència mitjana entre la mediana prevista i el volum real.`;
     $('skill').innerHTML = `<thead><tr><th rowspan="2">Mesos vista</th>${SYS.map(g => `<th class="grp sep" colspan="2">${SN[g]}</th>`).join('')}</tr><tr>${SYS.map(() => '<th class="sep">Millora</th><th>Error típic</th>').join('')}</tr></thead><tbody>` + s.joint.map((_, i) => `<tr><td>${i + 1}</td>${SYS.map(g => { const r = s[g][i]; return `<td class="sep"${r.lo > 0 ? ' style="font-weight:700"' : ' style="color:var(--muted)"'}>${sg(Math.round(r.gain * 100) / 100)}</td><td>${f0.format(r.mae)} hm³</td>`; }).join('')}</tr>`).join('') + '</tbody>';
+  }
+
+  function stateSkill(j) {
+    const p = x => `${f0.format(100 * x)}%`, w = j.why, o = j.onset;
+    $('st-text').innerHTML = `<p style="margin:0 0 6px"><b>Alerta: força fiable</b>, sobretot fins a 3 mesos vista. Quan encara no hi havia alerta i la pàgina donava un risc del 20% o més, va avisar en ${o.hit} dels ${o.events} casos en què després n’hi va haver. ${o.false} dels ${o.warn} avisos van ser falsos.</p><p style="margin:0 0 6px"><b>Excepcionalitat i emergència: risc massa alt</b> amb el pla habitual. En les ${w.n} prediccions que ja començaven en alerta, donava de mitjana un ${p(w.plan)} de risc d’excepcionalitat i va passar en el ${p(w.obs)}. El motiu és que en sequera es va desembassar menys que el pla habitual (Ter −${p(w.ter)}, Llobregat −${p(w.llob)}). Amb els desembassaments reals, el mateix càlcul dona un ${p(w.real)}.</p><p style="margin:0">Hi ha pocs casos per comprovar-ho: des de 2000, ${j.episodes} episodis d’alerta, ${j.months[3]} finals de mes en excepcionalitat o pitjor i ${j.months[4]} en emergència.</p>`;
+    const G = [['ale13', 'Alerta o pitjor (1–3 mesos)'], ['ale47', 'Alerta o pitjor (4–7 mesos)'], ['exc17', 'Excepc. o pitjor (1–7 mesos)']];
+    $('st-rel').innerHTML = `<thead><tr><th rowspan="2">Risc previst</th>${G.map(g => `<th class="grp sep" colspan="2">${g[1]}</th>`).join('')}</tr><tr>${G.map(() => '<th class="sep">Previst</th><th>Va passar</th>').join('')}</tr></thead><tbody>` + j.bins.map((b, i) => `<tr><td>${b}</td>${G.map(g => { const r = j[g[0]][i]; return r ? `<td class="sep">${p(r[1])}</td><td><b>${p(r[2])}</b><span class="range">(${f0.format(r[0])} casos)</span></td>` : '<td class="sep">–</td><td>–</td>'; }).join('')}</tr>`).join('') + '</tbody>';
+    $('st-skill').hidden = false;
   }
 
   const el = $('chart'), tip = $('tip');
@@ -548,7 +558,7 @@ details.howto{margin:0 0 18px}
   (async function () {
     wire(); $('loading').textContent = 'Carregant…';
     try { [I, VOL] = await Promise.all([getJSON('data/index.json'), getJSON('data/volumes.json')]); } catch (e) { $('loading').textContent = e.message; return; }
-    skill(); let init = I.latest, st = null; const h = new URLSearchParams(location.hash.slice(1));
+    skill(); getJSON('data/state.json').then(stateSkill).catch(() => {}); let init = I.latest, st = null; const h = new URLSearchParams(location.hash.slice(1));
     if (I.available.includes(h.get('init'))) { init = h.get('init'); st = {}; NUM.forEach(k => { if (h.has(k)) st[k] = +h.get(k); }); if (h.has('link')) st.link = h.get('link') === '1'; KEYS.forEach(k => { const v = h.get('m_' + k); if (v) st['m_' + k] = v.split(',').map(Number); }); }
     if (MODE[h.get('mode')]) mode = h.get('mode'); if (SN[h.get('view')]) view = h.get('view');
     await select(init, st);
